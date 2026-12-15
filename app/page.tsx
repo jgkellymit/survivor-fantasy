@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { loadAll, toSeasonData } from "@/lib/db";
 import { gameState, teamOf, weekLabel } from "@/lib/game";
-import { SWAP_WEEK, scoreSeason, teamForWeek } from "@/lib/scoring";
+import { SWAP_WEEK, scoreSeason } from "@/lib/scoring";
 import { formatDeadline } from "@/lib/time";
 import { timeLeft } from "@/lib/countdown";
 import { currentPlayer } from "@/lib/auth";
 import { visibility } from "@/lib/visibility";
-import { CastawayTile, HiddenTiles, PickBadge } from "@/components/Avatar";
+import { CastawayTile, HiddenTiles, PickBadge, TeamTiles } from "@/components/Avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +24,8 @@ export default async function Home() {
   const left = w ? timeLeft(w.deadline, g.now) : null;
   const top3 = scored.length ? scores.slice(0, 3) : [];
   const stillIn = a.castaways.filter((c) => !g.isOut(c.id)).length;
-  const shownWeek = Math.max(lastWeek, w?.number ?? 0);
-  const teamNow = (pid: string) => teamForWeek(data.players.find((x) => x.id === pid)!, vis.swapVisible(pid) ? shownWeek : Math.min(shownWeek, SWAP_WEEK - 1));
+  const swapOf = (pid: string) => (vis.swapVisible(pid) ? data.players.find((x) => x.id === pid)?.swap ?? null : null);
+  const lookup = (id: string) => { const c = cast(id); return c && { name: c.name, photo: c.photo_url }; };
   const picksOf = (pid: string) => (w ? a.picks.filter((p) => p.player_id === pid && p.week === w.number).sort((x, y) => x.slot - y.slot) : []);
   const myScore = me ? scores.find((s) => s.playerId === me.id) : undefined;
 
@@ -77,9 +77,7 @@ export default async function Home() {
             <div>
               <div className="label">Your tribe{myScore && scored.length ? ` · ${myScore.total} pts · #${myScore.rank}` : ""}</div>
               {teamOf(a, me.id).length === 3 ? (
-                <div className="tiles">
-                  {teamNow(me.id).map((c, i) => <CastawayTile key={c} name={cast(c)?.name ?? "?"} photo={cast(c)?.photo_url} out={g.isOut(c)} rank={i + 1} />)}
-                </div>
+                <TeamTiles team={teamOf(a, me.id)} swap={swapOf(me.id)} swapWeek={SWAP_WEEK} lookup={lookup} isOut={g.isOut} />
               ) : (
                 <Link href="/me">Pick your 3 castaways →</Link>
               )}
@@ -147,7 +145,6 @@ export default async function Home() {
       {!g.teamsLocked && !vis.revealEarly && <p className="muted small">Other players' tribes are hidden until they lock{g.week1 ? ` at ${formatDeadline(g.week1.deadline)}` : ""}.</p>}
       <div className="grid2">
         {scores.map((s) => {
-          const p = data.players.find((x) => x.id === s.playerId)!;
           const picked = teamOf(a, s.playerId).length === 3;
           return (
             <div className="card teamcard" key={s.playerId}>
@@ -158,13 +155,10 @@ export default async function Home() {
               {!picked ? (
                 <span className="muted small">No tribe picked yet</span>
               ) : vis.teamVisible(s.playerId) ? (
-                <div className="tiles">
-                  {teamNow(s.playerId).map((c, i) => <CastawayTile key={c} name={cast(c)?.name ?? "?"} photo={cast(c)?.photo_url} out={g.isOut(c)} rank={i + 1} />)}
-                </div>
+                <TeamTiles team={teamOf(a, s.playerId)} swap={swapOf(s.playerId)} swapWeek={SWAP_WEEK} lookup={lookup} isOut={g.isOut} />
               ) : (
                 <HiddenTiles />
               )}
-              {vis.swapVisible(s.playerId) && p.swap && shownWeek < 5 && <span className="small muted">Swapping {g.castawayName(p.swap.drop)} → {g.castawayName(p.swap.add)} from Week 5</span>}
               {pickLine(s.playerId)}
             </div>
           );

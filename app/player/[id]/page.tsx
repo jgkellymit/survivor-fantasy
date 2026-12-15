@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadAll, toSeasonData } from "@/lib/db";
 import { gameState, teamOf, weekLabel } from "@/lib/game";
-import { scoreSeason } from "@/lib/scoring";
-import { CastawayTile, HiddenTiles, PickBadge } from "@/components/Avatar";
+import { SWAP_WEEK, scoreSeason } from "@/lib/scoring";
+import { HiddenTiles, PickBadge, TeamTiles } from "@/components/Avatar";
 import { currentPlayer } from "@/lib/auth";
 import { visibility } from "@/lib/visibility";
 
@@ -33,11 +33,10 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         {team.length < 3 ? (
           <span className="muted">No tribe picked yet.</span>
         ) : vis.teamVisible(id) ? (
-          <div className="tiles">{team.map((c, i) => <CastawayTile key={c} name={g.castawayName(c)} photo={photo(c)} out={g.isOut(c)} rank={i + 1} />)}</div>
+          <TeamTiles team={team} swap={sw && vis.swapVisible(id) ? { drop: sw.drop_id, add: sw.add_id } : null} swapWeek={SWAP_WEEK} lookup={(c) => ({ name: g.castawayName(c), photo: photo(c) })} isOut={g.isOut} />
         ) : (
           <HiddenTiles />
         )}
-        {sw && vis.swapVisible(id) && <p className="small muted" style={{ margin: 0 }}>Swap: {g.castawayName(sw.drop_id)} → {g.castawayName(sw.add_id)} (from Week 5)</p>}
         {pw && (
           <div className="pickline">
             <span>{weekLabel(pw)} pick:</span>

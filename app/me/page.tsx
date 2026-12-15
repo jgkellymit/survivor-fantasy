@@ -5,7 +5,7 @@ import { loadAll } from "@/lib/db";
 import { gameState, teamOf, weekLabel } from "@/lib/game";
 import { formatDeadline } from "@/lib/time";
 import { joinOpen, saveSwap, saveTeam, saveWeeklyPick, signInAs, signOut } from "@/app/actions";
-import { Avatar, CastawayTile } from "@/components/Avatar";
+import { Avatar, CastawayTile, TeamTiles } from "@/components/Avatar";
 import { SWAP_WEEK } from "@/lib/scoring";
 
 export const dynamic = "force-dynamic";
@@ -137,10 +137,8 @@ export default async function Me({ searchParams }: { searchParams: Promise<{ ok?
           </>
         ) : team.length ? (
           <>
-            <div className="tiles">
-              {team.map((c, i) => <CastawayTile key={c} name={g.castawayName(c)} photo={photo(c)} out={g.isOut(c)} rank={i + 1} />)}
-            </div>
-            {swap && <p className="small muted">Swapping {g.castawayName(swap.drop_id)} for {g.castawayName(swap.add_id)} from Week {SWAP_WEEK}.</p>}
+            <TeamTiles team={team} swap={swap && { drop: swap.drop_id, add: swap.add_id }} swapWeek={SWAP_WEEK} lookup={(c) => ({ name: g.castawayName(c), photo: photo(c) })} isOut={g.isOut} />
+            {swap && <p className="small muted">{g.swapClosed ? "Swapped" : "Swapping"} {g.castawayName(swap.drop_id)} for {g.castawayName(swap.add_id)} from Week {SWAP_WEEK}.</p>}
           </>
         ) : (
           <p>Teams are locked and you don't have one. Ask Jack to set it for you.</p>
