@@ -138,14 +138,23 @@ table.grid tbody tr:nth-child(3) td.sticky-col { box-shadow: inset 4px 0 0 var(-
 .avatar.xl { width: 88px; height: 88px; font-size: 1.6rem; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--flame-2); }
 
 /* castaway tiles in team cards */
-.tiles { display: flex; gap: 10px; }
-.tile { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 72px; text-align: center; }
+.tiles { display: flex; gap: 8px; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 64px; text-align: center; }
 .tile-pic { position: relative; }
 .tile-rank { position: absolute; top: -4px; left: -4px; background: var(--jungle); color: #fff; font-size: .7rem; font-weight: 900; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--surface); }
 .tile-name { font-size: .8rem; font-weight: 700; line-height: 1.1; }
 .tile.out .avatar { filter: grayscale(1); opacity: .45; box-shadow: 0 0 0 2px var(--border); }
 .tile.out .tile-name { color: var(--muted); text-decoration: line-through; }
 .tile.out .tile-pic::after { content: "🕯️"; position: absolute; bottom: -4px; right: -6px; font-size: 1.05rem; }
+/* Swap: dropped castaway (faded, teal dashed ring) → new castaway, grouped in one pill */
+.tiles { flex-wrap: wrap; }
+.swapgroup { display: flex; align-items: flex-start; gap: 0; padding: 4px 2px; margin: -4px 0; border: 1px dashed color-mix(in srgb, var(--accent-2) 55%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--accent-2) 8%, transparent); }
+.tile.swapped { width: 44px; }
+.tile.swapped .avatar { width: 34px; height: 34px; font-size: .75rem; margin-top: 11px; filter: grayscale(.85); opacity: .55; box-shadow: none; outline: 2px dashed var(--accent-2); outline-offset: 1px; }
+.tile.swapped .tile-name { font-size: .68rem; margin-top: 4px; color: var(--accent-2); font-style: italic; font-weight: 600; opacity: .85; }
+.swap-arrow { width: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 62px; color: var(--accent-2); font-weight: 900; line-height: 1; }
+.swap-arrow > span:first-child { font-size: 1.05rem; }
+.swap-wk { font-size: .58rem; letter-spacing: .04em; margin-top: 2px; }
 .teamcard { display: flex; flex-direction: column; gap: 10px; margin-bottom: 0; }
 .teamcard .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .teamcard .head a { font-weight: 800; color: var(--text); text-decoration: none; font-size: 1.05rem; }

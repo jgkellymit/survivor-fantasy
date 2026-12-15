@@ -59,3 +59,41 @@ export function PickBadge({ name, photo, hidden, none }: { name?: string; photo?
   if (none || !name) return <span className="pickbadge muted">no pick yet</span>;
   return <span className="pickbadge"><Avatar name={name} photo={photo} /> {name}</span>;
 }
+
+type Cast = { name: string; photo?: string | null };
+
+/**
+ * A player's 3-castaway tribe. When they've swapped, the swapped slot shows the dropped
+ * castaway (faded, blue "swapped" ring) → the new castaway, grouped in one pill labelled
+ * with the swap week, so every team view tells the same story.
+ */
+export function TeamTiles({ team, swap, swapWeek, lookup, isOut }: {
+  team: string[];
+  swap?: { drop: string; add: string } | null;
+  swapWeek: number;
+  lookup: (id: string) => Cast | undefined;
+  isOut: (id: string) => boolean;
+}) {
+  const tile = (id: string, rank?: number) => {
+    const c = lookup(id);
+    return <CastawayTile key={id} name={c?.name ?? "?"} photo={c?.photo} out={isOut(id)} rank={rank} />;
+  };
+  return (
+    <div className="tiles">
+      {team.map((id, i) => {
+        if (!swap || id !== swap.drop) return tile(id, i + 1);
+        const dropped = lookup(id);
+        return (
+          <div className="swapgroup" key={id} title={`Swapped ${dropped?.name ?? "?"} for ${lookup(swap.add)?.name ?? "?"} from Week ${swapWeek}`}>
+            <div className="tile swapped" aria-label={`${dropped?.name ?? "?"} (swapped out)`}>
+              <div className="tile-pic"><Avatar name={dropped?.name ?? "?"} photo={dropped?.photo} size="lg" /></div>
+              <span className="tile-name">{(dropped?.name ?? "?").split(" ")[0]}</span>
+            </div>
+            <div className="swap-arrow" aria-hidden><span>→</span><span className="swap-wk">W{swapWeek}</span></div>
+            {tile(swap.add, i + 1)}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
